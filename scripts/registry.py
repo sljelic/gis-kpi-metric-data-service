@@ -38,24 +38,35 @@ def setting(env, key):
 @contextmanager
 def installation_environment(environment=None):
     env = dict(os.environ if environment is None else environment)
-    url = setting(env, 'PIP_INDEX_URL')
-    host = endpoint(url, 'PIP_INDEX_URL').hostname
+    private_url = setting(env, 'PIP_INDEX_URL')
+    private_host = endpoint(private_url, 'PIP_INDEX_URL').hostname
+    public_url = env.pop('PYPI_PUBLIC_INDEX_URL', '')
+
+    if public_url:
+        endpoint(public_url, 'PYPI_PUBLIC_INDEX_URL')
+
     username = setting(env, 'PYPI_READ_USERNAME')
     token = setting(env, 'PYPI_READ_TOKEN')
     if any(c.isspace() for c in username + token):
         raise ValueError('Registry credentials must not contain whitespace')
+
+    for key in ('PIP_EXTRA_INDEX_URL', 'PIP_FIND_LINKS', 'PIP_NO_INDEX'):
+        env.pop(key, None)
+
+    env['PIP_CONFIG_FILE'] = os.devnull
+    env['PIP_INDEX_URL'] = private_url
+    if public_url:
+        env['PIP_EXTRA_INDEX_URL'] = public_url
+
     with tempfile.TemporaryDirectory(prefix='pip-registry-') as directory:
         path = Path(directory) / 'netrc'
-        path.write_text(f'machine {host}\nlogin {username}\npassword {token}\n')
+        path.write_text(
+            f'machine {private_host}\nlogin {username}\npassword {token}\n',
+            encoding='utf-8',
+        )
         path.chmod(0o600)
         env['NETRC'] = str(path)
-        env['PIP_CONFIG_FILE'] = os.devnull
-        env['PIP_INDEX_URL'] = url
-        # A single aggregate index controls private/public project routing.
-        for key in ('PIP_EXTRA_INDEX_URL','PIP_FIND_LINKS','PIP_NO_INDEX'):
-            env.pop(key, None)
         yield env
-
 
 def project(root):
     return tomllib.loads((root / 'pyproject.toml').read_text())['project']

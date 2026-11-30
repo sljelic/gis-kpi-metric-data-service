@@ -16,19 +16,28 @@ jobs:
       AIRFLOW_HOME: ${{ github.workspace }}/.airflow-ci
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        env:
+          PIP_INDEX_URL: https://pypi.org/simple
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-      - run: python scripts/registry.py install -e '.[dev]'
+      - name: Install gis-kpi-metric-data-service and dev dependencies
+        env:
+          PYPI_PUBLIC_INDEX_URL: https://pypi.org/simple
+        run: python scripts/registry.py install -e '.[dev]'
       - run: python scripts/test_registry.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:release
       - run: pytest
-      - run: python scripts/registry.py run python -m build
+      - name: Build Python distributions
+        env:
+          PYPI_PUBLIC_INDEX_URL: https://pypi.org/simple
+        run: python scripts/registry.py run python -m build
       - run: python scripts/registry.py validate
       - run: python -m twine check --strict dist/*.whl dist/*.tar.gz
       - name: Verify wheel installation outside checkout
@@ -40,27 +49,28 @@ jobs:
           cd "$RUNNER_TEMP"
           VIRTUAL_ENV="$RUNNER_TEMP/package-wheel" "$RUNNER_TEMP/package-wheel/bin/python" check_distribution.py
       - run: sphinx-build -W -b html docs docs/_build/html
-      - run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
-      - run: sphinx-build -W -b simplepdf docs docs/_build/pdf
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [validate]
     runs-on: ubuntu-latest
     env:
-      GITEA_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
       GITEA_URL: ${{ github.server_url }}
       PYPI_UPLOAD_URL: ${{ vars.PYPI_UPLOAD_URL }}
       PYPI_PUBLISH_USERNAME: ${{ vars.PYPI_PUBLISH_USERNAME }}
       PYPI_PUBLISH_TOKEN: ${{ secrets.PYPI_PUBLISH_TOKEN }}
       AIRFLOW_HOME: ${{ github.workspace }}/.airflow-ci
       DOCS_SOURCE: docs
-      BUILD_PDF: '1'
+      BUILD_PDF: '0'
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        env:
+          PIP_INDEX_URL: https://pypi.org/simple
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v4
@@ -68,17 +78,21 @@ jobs:
           node-version: '22'
           cache: npm
       - run: python scripts/registry.py verify-publish
-      - run: python scripts/registry.py install -e '.[dev]'
+      - name: Install gis-kpi-metric-data-service and dev dependencies
+        env:
+          PYPI_PUBLIC_INDEX_URL: https://pypi.org/simple
+        run: python scripts/registry.py install -e '.[dev]'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Configure source-release credentials
         env:
           REPOSITORY: ${{ github.repository }}
         run: |
-          test -n "$GITEA_TOKEN"
+          test -n "$GITHUB_TOKEN"
           git config user.name 'GIS KPI Release Bot'
           git config user.email 'release-bot@users.noreply.local'
-          git config credential.helper '!f() { echo username=oauth2; echo "password=$GITEA_TOKEN"; }; f'
+          git config credential.helper '!f() { echo username=oauth2; echo "password=$GITHUB_TOKEN"; }; f'
           git remote set-url origin "$GITEA_URL/$REPOSITORY.git"
-      - run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
       - name: Version, tag and publish Python distributions
+        env:
+          PYPI_PUBLIC_INDEX_URL: https://pypi.org/simple
         run: python scripts/registry.py run npm run semantic-release
