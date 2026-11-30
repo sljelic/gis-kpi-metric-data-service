@@ -1,3 +1,7 @@
+# Current changes — 2026-11-30
+
+Persist integer working_days; provide Accelo record CRUD and incident lock/select services; align and seed the service-owned migration history.
+
 # Changelog
 
 ## Unreleased

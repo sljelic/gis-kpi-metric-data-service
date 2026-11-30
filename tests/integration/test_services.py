@@ -1,13 +1,15 @@
-from datetime import datetime, timezone
+from datetime import datetime
+
 import pytest
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import Session
-from gis_kpi_metric_data_service import models as m, schemas as s
+from gis_kpi_metric_data_service import models as m
+from gis_kpi_metric_data_service import schemas as s
 from gis_kpi_metric_data_service.services import (
     CalendarService,
     IssueService,
     MetricService,
 )
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session
 
 
 @pytest.fixture
@@ -31,7 +33,7 @@ def test_ingest_calculate_persist_retry(session):
         {
             "id": 1,
             "title": "One",
-            "class": {"title": "Data maintenance"},
+            "class": {"title": "QA as-builts"},
             "issue_type": {"title": "GIS As-built"},
             "date_modified": 10,
             "date_submitted": 1777885200,
@@ -81,7 +83,7 @@ def test_ingest_calculate_persist_retry(session):
     session.flush()
     obj = service.get(
         type="GIS As-built",
-        class_="Data maintenance",
+        class_="QA as-builts",
         modified_after=0,
         modified_before=15,
     )[0]

@@ -1,3 +1,5 @@
+> Current OP mappings, open-ticket behavior and workday definition: [working-dates contract](docs/working-dates.md). Older examples that assume closed-only calculations are superseded.
+
 # GIS KPI Persistence
 
 Shared SQLAlchemy models, Pydantic schemas, and services. This is a normal Python library, not an Airflow provider. The database and jobs deployment repositories consume its versioned distribution and are not installed as packages.

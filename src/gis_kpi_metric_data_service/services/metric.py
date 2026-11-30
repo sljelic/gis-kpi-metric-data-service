@@ -1,6 +1,7 @@
 """MetricService database queries and schema conversion."""
 
 from sqlalchemy import select
+
 from ..models.metrics import Metric as MetricModel
 from ..schemas.metric import Metric
 from .base import CRUDService
@@ -16,7 +17,14 @@ class MetricService(CRUDService):
 
         values = {
             k: getattr(obj, k)
-            for k in ("id", "issue_id", "title", "value", "datetime_calculated")
+            for k in (
+                "id",
+                "issue_id",
+                "title",
+                "value",
+                "working_days",
+                "datetime_calculated",
+            )
         }
         if values["datetime_calculated"].tzinfo is None:
             values["datetime_calculated"] = values["datetime_calculated"].replace(

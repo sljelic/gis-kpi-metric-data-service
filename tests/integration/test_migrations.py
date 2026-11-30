@@ -3,14 +3,12 @@
 import os
 import subprocess
 import sys
-from pathlib import Path
+
 import pytest
-from sqlalchemy import create_engine, inspect, text
-from alembic import command
 from alembic.autogenerate import compare_metadata
-from alembic.config import Config
 from alembic.migration import MigrationContext
 from gis_kpi_metric_data_service.models import Base
+from sqlalchemy import create_engine, inspect, text
 
 pytestmark = pytest.mark.skipif(
     not os.environ.get("TEST_POSTGRES_URL"),
@@ -36,13 +34,14 @@ def test_migration_upgrade_replay_metadata_and_downgrade(tmp_path):
         run("upgrade", "head")
         with engine.begin() as conn:
             assert (
-                conn.scalar(text("SELECT version_num FROM alembic_version")) == "0001"
+                conn.scalar(text("SELECT version_num FROM alembic_version"))
+                == "0002_working_days"
             )
             conn.execute(
                 text("INSERT INTO accelo.issues (id,title) VALUES (1,'preserved')")
             )
         run("upgrade", "head")
-        assert "0001" in run("current").stdout
+        assert "0002_working_days" in run("current").stdout
         with engine.connect() as conn:
             assert (
                 conn.scalar(text("SELECT title FROM accelo.issues WHERE id=1"))

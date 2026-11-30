@@ -53,7 +53,7 @@ Initial bootstrap uses semantic-release's first release, `1.0.0`, when no earlie
 
 Publish in dependency order:
 
-1. datetime-interval-calculator, http-auth, http-paginators, data-process, and independent providers/libraries.
+1. datetime-interval-calc, http-auth, http-paginators, data-process, and independent providers/libraries.
 2. Shared database library, then issue-metric-calculator.
 3. HTTP provider, after its three standalone strategy dependencies exist.
 4. Deploy Airflow jobs after every pinned package is available.

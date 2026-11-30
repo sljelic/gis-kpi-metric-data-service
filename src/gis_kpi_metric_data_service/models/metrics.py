@@ -8,6 +8,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import mapped_column
+
 from .base import Base
 
 
@@ -18,4 +19,5 @@ class Metric(Base):
     issue_id = mapped_column(BigInteger, ForeignKey("accelo.issues.id"), nullable=False)
     title = mapped_column(String, nullable=False)
     value = mapped_column(Float, nullable=True)
+    working_days = mapped_column(Integer, nullable=True)
     datetime_calculated = mapped_column(DateTime(timezone=True), nullable=False)

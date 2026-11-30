@@ -1,5 +1,6 @@
-from importlib.resources import files
 import shutil
+from importlib.resources import files
+
 from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
@@ -16,6 +17,6 @@ def test_installed_revision_history_and_template(tmp_path):
     config = Config()
     config.set_main_option("script_location", str(migrations))
     scripts = ScriptDirectory.from_config(config)
-    assert scripts.get_current_head() == "0001"
+    assert scripts.get_current_head() == "0002_working_days"
     revision = command.revision(config, message="test source revision", rev_id="0002")
-    assert revision.down_revision == "0001"
+    assert revision.down_revision == "0002_working_days"

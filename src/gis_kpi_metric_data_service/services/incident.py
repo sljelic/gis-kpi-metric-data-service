@@ -1,6 +1,9 @@
 """Incident persistence; the caller owns its transaction and row lock."""
 
 from datetime import datetime, timezone
+
+from sqlalchemy import or_, select
+
 from ..models.adms.incident import Incident as IncidentModel
 from ..schemas.incident import Incident
 from .base import CRUDService
@@ -9,8 +12,34 @@ from .base import CRUDService
 class IncidentService(CRUDService):
     model = IncidentModel
 
-    def getById(self, id):
-        obj = self.session.get(self.model, id)
+    def pending_ids(self, start, end, references=()):
+        stmt = select(self.model.incident_id).where(
+            or_(
+                self.model.date_created_in_accelo.is_(None),
+                self.model.issue_id.is_(None),
+            ),
+            self.model.date_started >= int(start.timestamp()),
+            self.model.date_started < int(end.timestamp()),
+        )
+        if references:
+            stmt = stmt.where(
+                or_(
+                    *[
+                        self.model.title.contains(f"[{ref}]", autoescape=True)
+                        for ref in references
+                    ]
+                )
+            )
+        return list(self.session.scalars(stmt))
+
+    def getById(self, id, for_update=False):
+        obj = (
+            self.session.scalar(
+                select(self.model).where(self.model.incident_id == id).with_for_update()
+            )
+            if for_update
+            else self.session.get(self.model, id)
+        )
         return Incident.model_validate(obj) if obj is not None else None
 
     def update(self, id, incident):
