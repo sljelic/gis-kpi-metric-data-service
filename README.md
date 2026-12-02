@@ -1,4 +1,4 @@
-> Current OP mappings, open-ticket behavior and workday definition: [working-dates contract](docs/working-dates.md). Older examples that assume closed-only calculations are superseded.
+> Current OP mappings, open-ticket behavior and workday definition: [working-dates contract](docs/working-dates.rst). Older examples that assume closed-only calculations are superseded.
 
 # GIS KPI Persistence
 

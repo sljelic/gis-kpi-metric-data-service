@@ -10,6 +10,7 @@ It is a Python distribution, with no Airflow provider entry point or DAGs.
    guides/install
    guides/migrations
    guides/services
+   working-dates
    guides/development
    guides/releases
    references/index
