@@ -1,0 +1,21 @@
+{
+  "branches": [
+    "main",
+    { "name": "release", "prerelease": "rc" },
+    { "name": "alpha", "prerelease": true },
+    { "name": "beta", "prerelease": true }
+  ],
+  "tagFormat": "v${version}",
+  "plugins": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    [
+      "@semantic-release/exec",
+      {
+        "verifyConditionsCmd": "python scripts/registry.py verify-publish",
+        "prepareCmd": "python scripts/prepare_release.py ${nextRelease.version}",
+        "publishCmd": "python scripts/registry.py publish"
+      }
+    ]
+  ]
+}
