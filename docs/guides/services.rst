@@ -71,3 +71,26 @@ the following day in the requested timezone (Pacific/Auckland by default).
 ``datetime_from`` and ``datetime_to`` are read-only derived compatibility
 properties, excluded from schema serialization and database storage. DST days can
 last 23 or 25 hours. No endpoint is accepted from CSV or constructor input.
+
+
+ADMS text identifiers (1.3.1)
+-----------------------------
+
+``adms.incident.incident_id`` is an external opaque string, not a number.
+The ORM uses unbounded VARCHAR, the Incident schema returns ``str``, and service
+CRUD/locking/linking methods preserve IDs such as ``I000000XXINCD`` and ``000123``.
+Legacy integer arguments are converted to their decimal strings for compatibility;
+floats, booleans, nulls and empty IDs are rejected. Supply leading-zero IDs as
+strings. The separate Accelo ``issue_id`` and other numeric fields remain bigint.
+
+A new forward migration converts existing incident IDs using ``incident_id::text``
+and removes an obsolete sequence default; source IDs are always supplied explicitly.
+Existing primary keys, titles, Accelo links and ingestion timestamps are retained.
+The downgrade refuses alphanumeric, leading-zero or out-of-range IDs rather than
+silently losing/colliding values. Do not change the original baseline revision.
+
+For a jobs-managed database, pause ingestion, install data-service 1.3.1 and run
+jobs ``alembic upgrade head`` to ``20261207_incident_id_text`` before resuming DAGs.
+For a separate service-CLI database, run ``gis-kpi-metric-data-service upgrade head``
+to ``0003_incident_id_text`` instead. Never mix these histories on one database.
+Updating Python models without migrating PostgreSQL does not change the column type.

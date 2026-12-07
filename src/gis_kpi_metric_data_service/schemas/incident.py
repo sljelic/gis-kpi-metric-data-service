@@ -1,11 +1,27 @@
 """ADMS incident data including its remote Accelo issue identity."""
 
-from pydantic import Field
+from pydantic import Field, field_validator
+
 from .base import Schema
 
 
+def normalize_incident_id(value):
+    """Preserve external text IDs; accept legacy integer callers without coercing floats."""
+    if type(value) is int:
+        return str(value)
+    if isinstance(value, str) and value.strip():
+        return value
+    raise ValueError("Incident ID must be a nonempty string or legacy integer")
+
+
 class Incident(Schema):
-    incident_id: int = Field(ge=0)
+    incident_id: str = Field(min_length=1)
+
+    @field_validator("incident_id", mode="before")
+    @classmethod
+    def validate_incident_id(cls, value):
+        return normalize_incident_id(value)
+
     title: str
     type_id: int
     against_type: str

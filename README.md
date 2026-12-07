@@ -1,3 +1,7 @@
+> ADMS ID fix (1.3.1): incident_id is text end-to-end. Existing PostgreSQL columns
+> require the new forward migration; changing the Python model alone is insufficient.
+> See [service migration details](docs/guides/services.rst#adms-text-identifiers-1-3-1).
+
 > Current OP mappings, open-ticket behavior and workday definition: [working-dates contract](docs/working-dates.rst). Older examples that assume closed-only calculations are superseded.
 
 # GIS KPI Persistence

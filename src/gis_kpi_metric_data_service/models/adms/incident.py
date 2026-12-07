@@ -1,12 +1,13 @@
-from sqlalchemy import BigInteger, Boolean, JSON, String, UniqueConstraint
+from sqlalchemy import BigInteger, String, UniqueConstraint
 from sqlalchemy.orm import mapped_column
+
 from ..base import Base
 
 
 class Incident(Base):
     __tablename__ = "incident"
     __table_args__ = (UniqueConstraint("title"), {"schema": "adms"})
-    incident_id = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    incident_id = mapped_column(String, primary_key=True, autoincrement=False)
     issue_id = mapped_column(BigInteger, nullable=True)
     title = mapped_column(String, nullable=False)
     type_id = mapped_column(BigInteger, nullable=False)

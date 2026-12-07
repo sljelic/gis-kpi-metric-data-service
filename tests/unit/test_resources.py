@@ -17,6 +17,6 @@ def test_installed_revision_history_and_template(tmp_path):
     config = Config()
     config.set_main_option("script_location", str(migrations))
     scripts = ScriptDirectory.from_config(config)
-    assert scripts.get_current_head() == "0002_working_days"
+    assert scripts.get_current_head() == "0003_incident_id_text"
     revision = command.revision(config, message="test source revision", rev_id="0002")
-    assert revision.down_revision == "0002_working_days"
+    assert revision.down_revision == "0003_incident_id_text"

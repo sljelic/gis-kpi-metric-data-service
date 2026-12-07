@@ -1,3 +1,9 @@
+# 1.3.1 — ADMS incident ID type correction
+
+- Store incident_id as VARCHAR and expose it as a string in schemas and services.
+- Preserve alphanumeric and leading-zero IDs, existing numeric IDs, and Accelo links.
+- Add forward migrations for both supported histories; block lossy bigint downgrades.
+
 # Current changes — 2026-11-30
 
 Persist integer working_days; provide Accelo record CRUD and incident lock/select services; align and seed the service-owned migration history.

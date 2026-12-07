@@ -35,13 +35,13 @@ def test_migration_upgrade_replay_metadata_and_downgrade(tmp_path):
         with engine.begin() as conn:
             assert (
                 conn.scalar(text("SELECT version_num FROM alembic_version"))
-                == "0002_working_days"
+                == "0003_incident_id_text"
             )
             conn.execute(
                 text("INSERT INTO accelo.issues (id,title) VALUES (1,'preserved')")
             )
         run("upgrade", "head")
-        assert "0002_working_days" in run("current").stdout
+        assert "0003_incident_id_text" in run("current").stdout
         with engine.connect() as conn:
             assert (
                 conn.scalar(text("SELECT title FROM accelo.issues WHERE id=1"))

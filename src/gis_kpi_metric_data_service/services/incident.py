@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from sqlalchemy import or_, select
 
 from ..models.adms.incident import Incident as IncidentModel
-from ..schemas.incident import Incident
+from ..schemas.incident import Incident, normalize_incident_id
 from .base import CRUDService
 
 
@@ -33,6 +33,7 @@ class IncidentService(CRUDService):
         return list(self.session.scalars(stmt))
 
     def getById(self, id, for_update=False):
+        id = normalize_incident_id(id)
         obj = (
             self.session.scalar(
                 select(self.model).where(self.model.incident_id == id).with_for_update()
@@ -43,6 +44,7 @@ class IncidentService(CRUDService):
         return Incident.model_validate(obj) if obj is not None else None
 
     def update(self, id, incident):
+        id = normalize_incident_id(id)
         values = (
             incident.model_dump(exclude_unset=True)
             if isinstance(incident, Incident)
@@ -60,6 +62,7 @@ class IncidentService(CRUDService):
         return self.update(id, incident)
 
     def mark_ingested(self, id, issue_id, created_at=None):
+        id = normalize_incident_id(id)
         issue_id = int(issue_id)
         if issue_id <= 0:
             raise ValueError("Accelo issue_id must be positive")
@@ -78,3 +81,6 @@ class IncidentService(CRUDService):
             else int(instant.timestamp()),
         }
         return Incident.model_validate(self._save(id, values))
+
+    def delete(self, id):
+        return super().delete(normalize_incident_id(id))
